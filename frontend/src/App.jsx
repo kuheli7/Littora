@@ -1,5 +1,6 @@
 import { useState, lazy, Suspense } from "react";
 import { Routes, Route, Navigate } from "react-router-dom";
+import { Analytics } from "@vercel/analytics/react";
 import Sidebar             from "./components/Sidebar.jsx";
 import ProtectedRoute      from "./components/ProtectedRoute.jsx";
 import FloatingAccountMenu from "./components/FloatingAccountMenu.jsx";
@@ -71,40 +72,43 @@ function AppShell({ children }) {
 
 export default function App() {
   return (
-    <Routes>
-      {/* Public routes */}
-      <Route path="/login"        element={<LoginPage />} />
-      <Route path="/set-password" element={<SetPasswordPage />} />
+    <>
+      <Routes>
+        {/* Public routes */}
+        <Route path="/login"        element={<LoginPage />} />
+        <Route path="/set-password" element={<SetPasswordPage />} />
 
-      {/* Protected routes — require authentication */}
-      <Route
-        path="/*"
-        element={
-          <ProtectedRoute allowGuest={true}>
-            <AppShell>
-              <Routes>
-                {/* Guest-accessible routes */}
-                <Route path="/"          element={<DashboardPage />} />
-                <Route path="/detect"    element={<UploadPage />} />
-                <Route path="/settings"  element={<SettingsPage />} />
+        {/* Protected routes — require authentication */}
+        <Route
+          path="/*"
+          element={
+            <ProtectedRoute allowGuest={true}>
+              <AppShell>
+                <Routes>
+                  {/* Guest-accessible routes */}
+                  <Route path="/"          element={<DashboardPage />} />
+                  <Route path="/detect"    element={<UploadPage />} />
+                  <Route path="/settings"  element={<SettingsPage />} />
 
-                {/* Authenticated-only routes (redirects unauthenticated guests to /login) */}
-                <Route path="/trends"    element={<ProtectedRoute allowGuest={false}><TrendsPage /></ProtectedRoute>} />
-                <Route path="/map"       element={<ProtectedRoute allowGuest={false}><MapPage /></ProtectedRoute>} />
-                <Route path="/analytics" element={<Navigate to="/trends" replace />} />
-                <Route path="/history"   element={<ProtectedRoute allowGuest={false}><HistoryPage /></ProtectedRoute>} />
-                <Route path="/reports"   element={<ProtectedRoute allowGuest={false}><ReportsPage /></ProtectedRoute>} />
-                <Route path="/cleanup"   element={<ProtectedRoute allowGuest={false}><CleanupPage /></ProtectedRoute>} />
-                <Route path="/dataset"   element={<ProtectedRoute allowGuest={false}><DatasetPage /></ProtectedRoute>} />
+                  {/* Authenticated-only routes (redirects unauthenticated guests to /login) */}
+                  <Route path="/trends"    element={<ProtectedRoute allowGuest={false}><TrendsPage /></ProtectedRoute>} />
+                  <Route path="/map"       element={<ProtectedRoute allowGuest={false}><MapPage /></ProtectedRoute>} />
+                  <Route path="/analytics" element={<Navigate to="/trends" replace />} />
+                  <Route path="/history"   element={<ProtectedRoute allowGuest={false}><HistoryPage /></ProtectedRoute>} />
+                  <Route path="/reports"   element={<ProtectedRoute allowGuest={false}><ReportsPage /></ProtectedRoute>} />
+                  <Route path="/cleanup"   element={<ProtectedRoute allowGuest={false}><CleanupPage /></ProtectedRoute>} />
+                  <Route path="/dataset"   element={<ProtectedRoute allowGuest={false}><DatasetPage /></ProtectedRoute>} />
 
-                {/* Legacy redirect */}
-                <Route path="/upload" element={<Navigate to="/detect" replace />} />
-                <Route path="*"       element={<Navigate to="/" replace />} />
-              </Routes>
-            </AppShell>
-          </ProtectedRoute>
-        }
-      />
-    </Routes>
+                  {/* Legacy redirect */}
+                  <Route path="/upload" element={<Navigate to="/detect" replace />} />
+                  <Route path="*"       element={<Navigate to="/" replace />} />
+                </Routes>
+              </AppShell>
+            </ProtectedRoute>
+          }
+        />
+      </Routes>
+      <Analytics />
+    </>
   );
 }
